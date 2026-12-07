@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Caption Access Studio</title>
+<link rel="stylesheet" href="style.css">
+<script src="caption-core.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#workspace">Skip to workspace</a>
+<header class="top"><p class="eyebrow">LOCAL CAPTION WORKSHOP</p><h1>Caption Access Studio</h1><p>Catch hard-to-read captions before your audience does. Works offline with SRT and WebVTT.</p></header>
+<main id="workspace">
+<section aria-labelledby="in-title">
+<h2 id="in-title">1. Add captions</h2>
+<div class="controls">
+<label class="file">Open UTF-8 caption file <input id="file" type="file" accept=".srt,.vtt,text/vtt,application/x-subrip"></label>
+<button type="button" id="sample" class="secondary">Load practice file</button>
+</div>
+<label for="source">Caption text</label>
+<textarea id="source" rows="10" autocomplete="off" spellcheck="false" maxlength="2097152" aria-describedby="input-help"></textarea>
+<p id="input-help" class="sub">Paste or edit captions here. The original file is never changed.</p>
+<button type="button" id="audit">Analyze captions</button>
+</section>
+<section aria-labelledby="results-title">
+<h2 id="results-title">2. Review the findings</h2>
+<p id="report" role="status" aria-live="polite">No file analyzed yet.</p>
+<ul id="issues"></ul>
+<p class="sub">Checks flag cues above 20 characters per second, above 42 characters per line, under one second, and caption gaps of seven seconds or more. These are review heuristics, not standards or a substitute for reviewing the video and audio.</p>
+</section>
+<section aria-labelledby="shift-title">
+<h2 id="shift-title">3. Preview a timeline shift</h2>
+<label for="offset">Offset, in milliseconds</label>
+<input id="offset" inputmode="numeric" value="0" aria-describedby="offset-help">
+<p id="offset-help" class="sub">Positive means later. Negative means earlier. 1500 means one and a half seconds. Export is blocked if the shift would go below zero.</p>
+<div class="controls">
+<button type="button" id="preview" class="secondary" disabled>Preview shift</button>
+<button type="button" id="download" disabled>Download reviewed copy</button>
+</div>
+<p id="shift-status" role="status" aria-live="polite"></p>
+<pre id="shift-table" hidden></pre>
+</section>
+</main>
+<footer>Files stay in this tab. No server, login, or analytics.</footer>
+</body>
+</html>
