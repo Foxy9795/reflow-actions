@@ -1,0 +1,11 @@
+WEBVTT Community Workshop
+
+NOTE Synthetic example for testing, not real dialogue.
+
+greeting
+00:01.000 --> 00:03.400 align:start
+<v Presenter>Welcome to the repair cafe.</v>
+
+applause
+00:04.000 --> 00:06.300
+[Participants applaud]
