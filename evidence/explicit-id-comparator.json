@@ -1,0 +1,12 @@
+{
+  "comparator": "documentation-checker 0.2.0",
+  "revision": "ecd6cefaa7166cbe1d20c99070fd7770fd27a78b",
+  "command": "documentation-checker compare example/external-old example/external-new -o ./audit-report",
+  "block_match_percent": 100,
+  "finding_counts": {
+    "critical": 0,
+    "major": 0,
+    "minor": 0,
+    "info": 0
+  }
+}

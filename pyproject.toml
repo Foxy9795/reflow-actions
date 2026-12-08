@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "anchor-ledger"
+version = "0.1.0"
+description = "Keep published static documentation bookmarks working across builds"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+dependencies = []
+
+[project.scripts]
+anchor-ledger = "anchor_ledger:main"
+
+[tool.setuptools]
+py-modules = ["anchor_ledger"]

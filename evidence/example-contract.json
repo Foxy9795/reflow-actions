@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "pages": {
+    "/": {
+      "anchors": [
+        "configuration"
+      ],
+      "headings": {
+        "configuration": "Configuration"
+      }
+    }
+  }
+}
