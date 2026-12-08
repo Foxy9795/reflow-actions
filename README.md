@@ -6,6 +6,16 @@ Reflow Actions runs the same task contract at several viewport sizes. It clicks 
 
 A page with no horizontal scrollbar can still hide an important control. In an archived experiment on two actual Grafana builds, a workflow test found a narrow-screen Sort regression that axe-core and two overflow-oriented checks missed. A handwritten Playwright test caught it too; this tool offers a shared, declarative test format, not a better browser engine. See [the release rerun](evidence/RELEASE-VALIDATION.md) and [the original comparator evidence and caveats](evidence/CONTRACT-VALIDATION.md).
 
+## Related tools maintained here
+
+Each tool keeps its own interface and setup. Start in its README; it does not need the other tools installed. File issues in this repository and include the tool name.
+
+| Tool | What it does |
+| --- | --- |
+| [anchor-ledger](tools/anchor-ledger/README.md) | Detect published documentation links that lose their targets. |
+| [caption-access-studio](tools/caption-access-studio/README.md) | Audit and retime captions offline. |
+| [reading-path-studio](tools/reading-path-studio/README.md) | Review scanned PDF reading order and export structured HTML. |
+
 ## Run the receipt demo
 
 Requires Node.js 20+ and Chromium. No npm registry publication is assumed.
