@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading Path Studio</title><link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#app-main">Skip to content</a>
+<header class="top"><div><span class="eyebrow">DOCUMENT ACCESSIBILITY WORKBENCH</span><h1>Reading Path Studio<span>.</span></h1></div><span class="pill">● Offline · local processing</span></header>
+<main id="app-main" tabindex="-1">
+<section class="intro" aria-labelledby="intro-title">
+<div><p class="eyebrow">01 / IMPORT A SCAN</p><h2 id="intro-title">Make the page read<br>the way it looks.</h2><p class="lede">Compare the original scan with its reading sequence, fix the lines OCR misread, and export structured HTML.</p></div>
+<form id="importer"><label for="pdf">Source PDF <span class="hint">up to 8 pages · 16 MiB</span></label><input id="pdf" type="file" accept=".pdf,application/pdf"><label for="ocr-language">OCR language <span class="hint">installed Tesseract code</span></label><input id="ocr-language" value="eng" maxlength="32" spellcheck="false"><div class="actions"><button id="scan" type="submit">Analyze PDF</button><button id="demo" type="button" class="secondary">Try the field guide</button></div><label for="reopen">Reopen a review checkpoint <span class="hint">optional JSON file</span></label><input id="reopen" type="file" accept=".json,application/json"></form>
+</section>
+<p id="status" class="status" role="status" aria-live="polite">Import a scan or try the synthetic two-column field guide.</p>
+<section id="workbench" hidden aria-labelledby="work-title">
+<header class="workspace-head"><div><p class="eyebrow">02 / REVIEW &amp; CORRECT</p><h2 id="work-title" tabindex="-1">Reading order</h2></div><div class="actions"><button id="suggest" class="secondary" type="button">Suggest columns</button><button id="undo" class="secondary" type="button">Undo</button></div></header>
+<div class="settings"><div><label for="doc-title">Document title</label><input id="doc-title" maxlength="200"></div><div><label for="doc-lang">HTML language</label><input id="doc-lang" value="en" maxlength="40"></div><div><label for="page">Preview page</label><select id="page"></select></div></div>
+<div class="work-grid">
+<figure class="scan-panel"><figcaption><span>Scan</span><small>Numbers show the current sequence</small></figcaption><div id="preview" class="scan"><img id="page-image" alt=""><div id="overlay" aria-hidden="true"></div></div></figure>
+<section class="sequence" aria-labelledby="sequence-title"><h3 id="sequence-title">Sequence</h3><p id="instructions">Select a line to edit it. Use Move earlier/later, or <kbd>Alt</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd> when a line is focused. The list updates in reading order.</p><ol id="lines" aria-describedby="instructions"></ol></section>
+<section class="editor" aria-labelledby="edit-title" id="editor"><h3 id="edit-title">Edit selected line</h3><p id="selection"></p><label for="line-text">Text</label><textarea id="line-text" rows="3" maxlength="3000"></textarea><label for="role">HTML role</label><select id="role"><option value="p">Paragraph / new block</option><option value="join">Continue prior paragraph</option><option value="h2">Heading, level 2</option><option value="h3">Heading, level 3</option><option value="table-head">Table header (use | between cells)</option><option value="table-row">Table row (use | between cells)</option><option value="omit">Omit from HTML</option></select><div class="actions"><button id="save" type="button">Save line</button><button id="up" class="secondary" type="button">↑ Move earlier</button><button id="down" class="secondary" type="button">↓ Move later</button></div><small>Low confidence is a review hint, not a measure of accuracy.</small></section>
+</div>
+<section class="delivery" aria-labelledby="export-title"><div><p class="eyebrow">03 / CHECK BEFORE SHARING</p><h2 id="export-title">Read back the result.</h2><p>Preview the same ordered, structured document that the recipient will open. This is not a PDF/UA certification tool. A review checkpoint includes the scanned page previews and text; keep it private if the source is private.</p></div><div class="actions"><button id="audit" type="button" class="secondary">Preview HTML</button><button id="export" type="button">Download HTML</button><button id="checkpoint" type="button" class="secondary">Save review checkpoint</button></div></section>
+<section id="output-panel" hidden><h3 tabindex="-1" id="output-title">Output preview</h3><div id="output"></div></section>
+</section>
+</main>
+<footer>Reading Path Studio · OCR can miss letters, table cells, and headings. Review with a screen reader before distributing.</footer>
+</body></html>
