@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "browserVersion": "138.0.7204.0",
+  "results": [
+    {
+      "workflow": "open-dashboard-sort",
+      "viewport": {
+        "id": "desktop",
+        "width": 1280,
+        "height": 1024
+      },
+      "mode": "pointer",
+      "status": "passed",
+      "route": "sort-control",
+      "attempts": [
+        {
+          "route": "sort-control",
+          "steps": [
+            {
+              "target": "main [role=combobox][aria-label=Sort]",
+              "passed": true
+            }
+          ],
+          "status": "passed",
+          "ready": true,
+          "overflowPx": 0
+        }
+      ]
+    },
+    {
+      "workflow": "open-dashboard-sort",
+      "viewport": {
+        "id": "narrow",
+        "width": 320,
+        "height": 256
+      },
+      "mode": "pointer",
+      "status": "passed",
+      "route": "sort-control",
+      "attempts": [
+        {
+          "route": "sort-control",
+          "steps": [
+            {
+              "target": "main [role=combobox][aria-label=Sort]",
+              "passed": true
+            }
+          ],
+          "status": "passed",
+          "ready": true,
+          "overflowPx": 0
+        }
+      ]
+    }
+  ]
+}

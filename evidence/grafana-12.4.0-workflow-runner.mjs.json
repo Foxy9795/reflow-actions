@@ -1,0 +1,66 @@
+[
+  {
+    "width": 1280,
+    "height": 1024,
+    "overflow": true,
+    "axe": {
+      "violations": [
+        {
+          "id": "label",
+          "tags": [
+            "cat.forms",
+            "wcag2a",
+            "wcag412",
+            "section508",
+            "section508.22.n",
+            "TTv5",
+            "TT5.c",
+            "EN-301-549",
+            "EN-9.4.1.2",
+            "ACT",
+            "RGAAv4",
+            "RGAA-11.1.1"
+          ]
+        },
+        {
+          "id": "region",
+          "tags": [
+            "cat.keyboard",
+            "best-practice",
+            "RGAAv4",
+            "RGAA-9.2.1"
+          ]
+        }
+      ],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "passes": 42,
+      "reflowRule": []
+    },
+    "steps": [],
+    "actionHit": true,
+    "route": "direct",
+    "actual": [
+      "Alphabetically (A–Z)",
+      "Alphabetically (Z–A)"
+    ],
+    "reached": true
+  },
+  {
+    "width": 320,
+    "height": 256,
+    "overflow": false,
+    "axe": {
+      "violations": [],
+      "incomplete": [],
+      "passes": 40,
+      "reflowRule": []
+    },
+    "steps": [],
+    "actionHit": false,
+    "route": "none",
+    "actual": [],
+    "reached": false
+  }
+]

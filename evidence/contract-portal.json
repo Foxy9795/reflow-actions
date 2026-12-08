@@ -1,0 +1,1 @@
+{"ready":"main h1","initial":["#begin"],"action":"#download, #menu-download","reveal":["#more"],"outcome":{"selector":"#receipt","text":["Receipt is ready"]}}

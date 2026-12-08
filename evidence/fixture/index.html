@@ -1,0 +1,18 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><title>Receipt center</title><style>
+html,body{margin:0;font:18px system-ui}main{padding:10px}
+button{margin:4px}main #more,main #menu{display:none}
+@media(max-width:400px){
+#portal[data-mode="missing"] #download,
+#portal[data-mode="menu"] #download{display:none}
+#portal[data-mode="menu"] #more{display:inline}
+#portal[data-mode="menu"][data-open="yes"] #menu{display:block}
+}
+</style></head><body><main id=portal><h1>Receipt center</h1>
+<button id=begin>Find receipt</button>
+<section hidden id=actions><p>Order 1234</p><button id=download>Get receipt</button><button id=more>More actions</button><div id=menu><button id=menu-download>Get receipt</button></div></section>
+<p id=receipt aria-live=polite></p></main><script>
+portal.dataset.mode=new URLSearchParams(location.search).get('mode')||'missing';
+begin.onclick=()=>actions.hidden=false;
+more.onclick=()=>portal.dataset.open='yes';
+download.onclick=document.getElementById('menu-download').onclick=()=>receipt.textContent='Receipt is ready';
+</script></body></html>

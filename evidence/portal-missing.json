@@ -1,0 +1,50 @@
+[
+  {
+    "width": 1280,
+    "height": 1024,
+    "overflow": false,
+    "axe": {
+      "violations": [],
+      "incomplete": [],
+      "passes": 20,
+      "reflowRule": []
+    },
+    "steps": [
+      {
+        "selector": "#begin",
+        "hit": true
+      }
+    ],
+    "actionHit": true,
+    "route": "direct",
+    "actual": [
+      "Receipt is ready"
+    ],
+    "reached": true
+  },
+  {
+    "width": 320,
+    "height": 256,
+    "overflow": false,
+    "axe": {
+      "violations": [],
+      "incomplete": [],
+      "passes": 20,
+      "reflowRule": []
+    },
+    "steps": [
+      {
+        "selector": "#begin",
+        "hit": true
+      },
+      {
+        "selector": "#more",
+        "hit": false
+      }
+    ],
+    "actionHit": false,
+    "route": "none",
+    "actual": [],
+    "reached": false
+  }
+]

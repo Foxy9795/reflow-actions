@@ -1,0 +1,21 @@
+{
+  "$schema": "../contract.schema.json",
+  "version": 1,
+  "timeoutMs": 6000,
+  "viewports": [
+    {"id":"desktop","width":1280,"height":1024},
+    {"id":"narrow","width":320,"height":256}
+  ],
+  "workflows": [
+    {
+      "id":"open-dashboard-sort",
+      "path":"/dashboards",
+      "ready":"main h1",
+      "routes":[{"id":"sort-control","steps":[{"target":"main [role=combobox][aria-label=Sort]"}]}],
+      "outcomes":[
+        {"target":"[role=option]","text":"Alphabetically (A–Z)"},
+        {"target":"[role=option]","text":"Alphabetically (Z–A)"}
+      ]
+    }
+  ]
+}

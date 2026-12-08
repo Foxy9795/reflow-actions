@@ -1,0 +1,23 @@
+{
+  "$schema": "../contract.schema.json",
+  "version": 1,
+  "timeoutMs": 1200,
+  "viewports": [
+    {"id":"desktop","width":1280,"height":1024},
+    {"id":"narrow","width":320,"height":256}
+  ],
+  "workflows": [
+    {
+      "id": "get-receipt",
+      "path": "/?mode=menu",
+      "ready": {"role":"heading","name":"Receipt center"},
+      "modes": ["pointer","keyboard"],
+      "noHorizontalOverflow": true,
+      "routes": [
+        {"id":"direct","steps":[{"target":"#begin"},{"target":"#download"}]},
+        {"id":"more-menu","steps":[{"target":"#begin"},{"target":"#more"},{"target":"#menu-download"}]}
+      ],
+      "outcomes":[{"target":"#receipt","text":"Receipt is ready"}]
+    }
+  ]
+}
