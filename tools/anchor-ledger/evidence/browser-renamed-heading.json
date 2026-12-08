@@ -1,0 +1,9 @@
+{
+  "browser": "Chromium 138.0.7204.0",
+  "saved_fragment": "#rotate-secrets",
+  "matched_targets": {
+    "old": 1,
+    "candidate": 0,
+    "fixed": 1
+  }
+}

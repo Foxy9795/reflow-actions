@@ -1,0 +1,21 @@
+{
+  "old_pages": 1,
+  "new_pages": 1,
+  "baseline_fragments": 1,
+  "regressions": [
+    {
+      "url": "/#configuration",
+      "route_checked": "/",
+      "reason": "missing-fragment",
+      "suggested_alias": {
+        "at_heading": "configuration-options",
+        "legacy_id": "configuration",
+        "html": "<span id=\"configuration\"></span>"
+      }
+    }
+  ],
+  "accepted": [],
+  "stale_acceptances": [],
+  "candidate_internal_broken_fragments": [],
+  "assumed_mappings": {}
+}

@@ -1,0 +1,61 @@
+{
+  "old_pages": 4,
+  "new_pages": 4,
+  "baseline_fragments": 430,
+  "regressions": [
+    {
+      "url": "/library/pathlib.html#correspondence-to-tools-in-the-os-module",
+      "route_checked": "/library/pathlib.html",
+      "reason": "missing-fragment"
+    },
+    {
+      "url": "/library/pathlib.html#methods",
+      "route_checked": "/library/pathlib.html",
+      "reason": "missing-fragment"
+    },
+    {
+      "url": "/library/pathlib.html#pathlib.Path.link_to",
+      "route_checked": "/library/pathlib.html",
+      "reason": "missing-fragment"
+    },
+    {
+      "url": "/library/pathlib.html#pathlib.PurePath.as_uri",
+      "route_checked": "/library/pathlib.html",
+      "reason": "missing-fragment"
+    },
+    {
+      "url": "/library/sqlite3.html#default-adapters-and-converters",
+      "route_checked": "/library/sqlite3.html",
+      "reason": "missing-fragment"
+    },
+    {
+      "url": "/library/sqlite3.html#sqlite3.version",
+      "route_checked": "/library/sqlite3.html",
+      "reason": "missing-fragment"
+    },
+    {
+      "url": "/library/sqlite3.html#sqlite3.version_info",
+      "route_checked": "/library/sqlite3.html",
+      "reason": "missing-fragment"
+    },
+    {
+      "url": "/library/typing.html#abcs-for-working-with-io",
+      "route_checked": "/library/typing.html",
+      "reason": "missing-fragment"
+    },
+    {
+      "url": "/library/typing.html#building-generic-types",
+      "route_checked": "/library/typing.html",
+      "reason": "missing-fragment"
+    },
+    {
+      "url": "/library/typing.html#deprecated-typing-aliases",
+      "route_checked": "/library/typing.html",
+      "reason": "missing-fragment"
+    }
+  ],
+  "accepted": [],
+  "stale_acceptances": [],
+  "assumed_mappings": {},
+  "baseline_bytes": 14167
+}

@@ -1,0 +1,91 @@
+{
+  "old_pages": 4,
+  "new_pages": 4,
+  "baseline_fragments": 430,
+  "regressions": [
+    {
+      "url": "/library/pathlib.html#correspondence-to-tools-in-the-os-module",
+      "route_checked": "/library/pathlib.html",
+      "reason": "missing-fragment"
+    },
+    {
+      "url": "/library/pathlib.html#methods",
+      "route_checked": "/library/pathlib.html",
+      "reason": "missing-fragment"
+    },
+    {
+      "url": "/library/pathlib.html#pathlib.Path.link_to",
+      "route_checked": "/library/pathlib.html",
+      "reason": "missing-fragment"
+    },
+    {
+      "url": "/library/pathlib.html#pathlib.PurePath.as_uri",
+      "route_checked": "/library/pathlib.html",
+      "reason": "missing-fragment"
+    },
+    {
+      "url": "/library/sqlite3.html#default-adapters-and-converters",
+      "route_checked": "/library/sqlite3.html",
+      "reason": "missing-fragment"
+    },
+    {
+      "url": "/library/sqlite3.html#sqlite3.version",
+      "route_checked": "/library/sqlite3.html",
+      "reason": "missing-fragment"
+    },
+    {
+      "url": "/library/sqlite3.html#sqlite3.version_info",
+      "route_checked": "/library/sqlite3.html",
+      "reason": "missing-fragment"
+    },
+    {
+      "url": "/library/typing.html#abcs-for-working-with-io",
+      "route_checked": "/library/typing.html",
+      "reason": "missing-fragment"
+    },
+    {
+      "url": "/library/typing.html#building-generic-types",
+      "route_checked": "/library/typing.html",
+      "reason": "missing-fragment"
+    },
+    {
+      "url": "/library/typing.html#deprecated-typing-aliases",
+      "route_checked": "/library/typing.html",
+      "reason": "missing-fragment"
+    }
+  ],
+  "inputs": [
+    {
+      "url": "https://docs.python.org/3.11/library/asyncio-task.html",
+      "sha256": "4fdb2bb3b67c235de14eedc8e6552ffae6ca93517d5f42824829d5999a62f84b"
+    },
+    {
+      "url": "https://docs.python.org/3.11/library/pathlib.html",
+      "sha256": "fa93bee9a3f3ad613e01decbb31e35ad0f0903978dacdfbdd9996fe16bd82fe1"
+    },
+    {
+      "url": "https://docs.python.org/3.11/library/sqlite3.html",
+      "sha256": "d85840c64dce31026a463e64234e4d395bfaa71fadc3475a9d3eec50f9fba61a"
+    },
+    {
+      "url": "https://docs.python.org/3.11/library/typing.html",
+      "sha256": "6e8f8f3919bce091b1e702cc70af8826914626193107a1488fe4085f7f743541"
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/asyncio-task.html",
+      "sha256": "c78de6e6ac16c9ca6e118d7f468da02dfb463ffab33388de5b94cab692ac5f0b"
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/pathlib.html",
+      "sha256": "f14b9a756b9c90c1f0a67c6a34d9c7e50e7d87cbe280e7eac0dfcb05e324525d"
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/sqlite3.html",
+      "sha256": "d065554794359f9a81208fb39375e3475170e4b8c0ebfd827aeeb4e4d9849a23"
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/typing.html",
+      "sha256": "82622b7063d9235dae8cf25fcda5152a8832f97e957b4f9bd11bc2fd21d56cbf"
+    }
+  ]
+}

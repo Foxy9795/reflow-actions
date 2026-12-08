@@ -1,0 +1,21 @@
+test_approval_and_stale (test_anchor_ledger.LedgerTest.test_approval_and_stale) ... ok
+test_base_and_external_links (test_anchor_ledger.LedgerTest.test_base_and_external_links) ... ok
+test_empty_inputs_do_not_pass (test_anchor_ledger.LedgerTest.test_empty_inputs_do_not_pass) ... ok
+test_encoded_unicode_path_fragment_and_literal_plus (test_anchor_ledger.LedgerTest.test_encoded_unicode_path_fragment_and_literal_plus) ... ok
+test_explicit_mapping_is_an_assumption (test_anchor_ledger.LedgerTest.test_explicit_mapping_is_an_assumption) ... ok
+test_named_alias_restores_link (test_anchor_ledger.LedgerTest.test_named_alias_restores_link) ... ok
+test_no_follow_symlink_page (test_anchor_ledger.LedgerTest.test_no_follow_symlink_page) ... ok
+test_non_content_id_requires_opt_in_or_inbound_link (test_anchor_ledger.LedgerTest.test_non_content_id_requires_opt_in_or_inbound_link) ... ok
+test_policy_does_not_accept_empty_reasons (test_anchor_ledger.LedgerTest.test_policy_does_not_accept_empty_reasons) ... ok
+test_removed_page (test_anchor_ledger.LedgerTest.test_removed_page) ... ok
+test_renamed_with_zero_current_broken_links (test_anchor_ledger.LedgerTest.test_renamed_with_zero_current_broken_links) ... ok
+test_template_not_a_target_and_top_is_not_an_error (test_anchor_ledger.LedgerTest.test_template_not_a_target_and_top_is_not_an_error) ... ok
+test_explicit_id_only_suggests_a_reviewable_alias (test_capture.CaptureTest.test_explicit_id_only_suggests_a_reviewable_alias) ... ok
+test_malformed_contract_exits_two (test_capture.CaptureTest.test_malformed_contract_exits_two) ... ok
+test_no_advice_for_ambiguous_title (test_capture.CaptureTest.test_no_advice_for_ambiguous_title) ... ok
+test_saved_manifest_matches_original_build_comparison (test_capture.CaptureTest.test_saved_manifest_matches_original_build_comparison) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 1.020s
+
+OK
