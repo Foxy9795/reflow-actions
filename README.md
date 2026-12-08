@@ -46,7 +46,7 @@ Copy [the receipt contract](examples/receipt.json) or [the Grafana example](exam
 - Give each viewport and workflow a stable ID. Start narrow enough to check your controls, with a wide control case.
 - Choose a readiness locator specific to the page, and name every supported route. Each attempt starts in a fresh browser context. There is no automatic task discovery.
 - Prefer exact accessible locators like `{"role":"button","name":"Download receipt"}`; `{"label":"Email"}`, `{"testId":"receipt-status"}`, and CSS are supported. Interactive targets must resolve to one visible element.
-- Require a visible outcome, optionally with exact text (whitespace normalized). Choose an outcome that isn't already true at page load, so it actually distinguishes success.
+- Require a visible outcome, optionally with the exact rendered text of an HTML element (whitespace normalized; hidden descendants do not count). Choose an outcome that isn't already true at page load, so it actually distinguishes success.
 - `"modes": ["pointer", "keyboard"]` adds a real Tab-and-activate pass. Use `"key": "Space"` for a step that requires Space; otherwise it uses Enter. The default is pointer only. Use `tabLimit` to tune the maximum steps.
 - With `"noHorizontalOverflow": true`, the completed page also fails if its document overflows horizontally by more than one CSS pixel. Omit this flag for layouts with intentional document-level overflow.
 - Adjust `timeoutMs` if your app needs longer to load or update. Outcomes and step targets are checked individually.

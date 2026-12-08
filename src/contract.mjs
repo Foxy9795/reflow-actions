@@ -47,7 +47,7 @@ export function validate(value) {
     ensure(typeof w.path === 'string' && /^\/(?![\\/])/.test(w.path) && !/[\\\x00-\x20]/.test(w.path),
       p + '.path', 'expected an origin-relative path starting with one slash');
     locator(w.ready, p + '.ready');
-    const modes = w.modes ?? ['pointer'];
+    const modes = w.modes === undefined ? ['pointer'] : w.modes;
     list(modes, 2, p + '.modes');
     ensure(modes.every(mode), p + '.modes', 'expected pointer or keyboard');
     unique(modes, p + '.modes');

@@ -1,6 +1,6 @@
 <!doctype html><html lang=en><head><meta charset=utf-8><title>Receipt center</title><style>
 html,body{margin:0;font:18px system-ui}main{padding:10px}
-button{margin:4px}main #more,main #menu{display:none}
+button{margin:4px}#receipt{min-height:1em}main #more,main #menu{display:none}
 @media(max-width:400px){
 #portal[data-mode="missing"] #download,
 #portal[data-mode="menu"] #download{display:none}
@@ -16,5 +16,9 @@ if(portal.dataset.mode==='keyboard')download.tabIndex=-1;
 if(portal.dataset.mode==='overflow')document.body.style.minWidth='700px';
 begin.onclick=()=>actions.hidden=false;
 more.onclick=()=>portal.dataset.open='yes';
-download.onclick=document.getElementById('menu-download').onclick=()=>receipt.textContent=portal.dataset.mode==='wrong-outcome'?'Receipt is unavailable':'Receipt is ready';
+download.onclick=document.getElementById('menu-download').onclick=()=>{
+  if(portal.dataset.mode==='hidden-outcome')receipt.innerHTML='<span hidden>Receipt is ready</span>';
+  else if(portal.dataset.mode==='visible-plus-hidden')receipt.innerHTML='<span>Receipt is ready</span><span hidden>Diagnostic only</span>';
+  else receipt.textContent=portal.dataset.mode==='wrong-outcome'?'Receipt is unavailable':'Receipt is ready';
+};
 </script></body></html>

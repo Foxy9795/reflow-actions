@@ -36,7 +36,8 @@ async function expectOutcome(page, outcome, timeout) {
   const end = Date.now() + timeout;
   do {
     if (outcome.text === undefined ? (await loc.count()) > 0 :
-      (await loc.allTextContents()).some(text => compact(text) === compact(outcome.text))) return;
+      (await loc.evaluateAll(elements => elements.map(el => el.innerText)))
+        .some(text => typeof text === 'string' && compact(text) === compact(outcome.text))) return;
     await delay(40);
   } while (Date.now() < end);
   throw new Error(outcome.text === undefined ? 'outcome did not become visible' : 'expected visible exact outcome text did not appear');

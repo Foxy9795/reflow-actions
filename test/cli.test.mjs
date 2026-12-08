@@ -59,6 +59,18 @@ test('visible click with wrong outcome fails and creates JUnit failures',async (
   assert.match(result.stdout, /tests="4" failures="4" errors="0"/);
   assert.match(result.stdout,/exact outcome text/);
 });
+test('hidden descendant text does not satisfy the visible result', async () => {
+  const result = await check('hidden-outcome');
+  assert.equal(result.code,1,result.stderr);
+  const cases = JSON.parse(result.stdout).results;
+  assert.deepEqual(cases.map(x=>x.status),['failed','failed','failed','failed']);
+  assert.ok(cases.every(x=>x.attempts.some(r=>r.error.includes('exact outcome text'))));
+});
+test('visible text still passes when the outcome contains hidden diagnostics', async () => {
+  const result = await check('visible-plus-hidden');
+  assert.equal(result.code,0,result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout).results.map(x=>x.status),['passed','passed','passed','passed']);
+});
 test('a site outage produces exit 2 and JUnit errors, not false regression failures',async () => {
   const result = await check('absent','junit');
   assert.equal(result.code,2,result.stderr);
