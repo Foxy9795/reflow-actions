@@ -226,6 +226,11 @@ def parse_policy(path):
     return accepted, moves
 
 
+def print_json(value):
+    # ASCII JSON round-trips Unicode even when stdout uses a legacy code page.
+    print(json.dumps(value, ensure_ascii=True, indent=2))
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv and argv[0] == "capture":
@@ -235,7 +240,7 @@ def main(argv=None):
         capture.add_argument("--all-ids", action="store_true")
         args = capture.parse_args(argv[1:])
         try:
-            print(json.dumps(manifest_for(inventory(args.build), args.all_ids), ensure_ascii=False, indent=2))
+            print_json(manifest_for(inventory(args.build), args.all_ids))
         except (OSError, ValueError) as exc:
             print(f"Anchor Ledger: {exc}", file=sys.stderr)
             return 2
@@ -259,7 +264,7 @@ def main(argv=None):
     except (OSError, ValueError) as exc:
         print(f"Anchor Ledger: {exc}", file=sys.stderr); return 2
     if args.format == "json":
-        print(json.dumps(r, ensure_ascii=False, indent=2))
+        print_json(r)
     else:
         print(f"Checked {r['baseline_fragments']} published fragments across {r['old_pages']} old pages.")
         for row in r["regressions"]:

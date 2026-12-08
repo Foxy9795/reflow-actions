@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -69,6 +70,40 @@ class LedgerTest(unittest.TestCase):
         self.put(self.old,"index.html",'<a href="caf%C3%A9/#%CF%80+tips">Read</a>')
         self.put(self.new,"café/index.html",'<div id="different"></div>')
         self.assertEqual(self.cli(1)["regressions"][0]["url"],"/caf%C3%A9/#%CF%80%2Btips")
+
+    def test_capture_and_compare_json_survive_legacy_stdout_encoding(self):
+        old_id, new_id, label = "समस्या", "समाधान", "मार्गदर्शक 🧭"
+        self.put(self.old, "index.html", f'<h2 id="{old_id}">{label}</h2>')
+        self.put(self.new, "index.html", f'<h2 id="{new_id}">{label}</h2>')
+
+        def run(*args):
+            return subprocess.run(
+                [sys.executable, str(CLI), *map(str, args)],
+                env={**os.environ, "PYTHONIOENCODING": "cp1252:strict"},
+                capture_output=True, timeout=10,
+            )
+
+        capture = run("capture", self.old)
+        self.assertEqual(capture.returncode, 0, capture.stderr)
+        self.assertEqual(capture.stderr, b"")
+        self.assertIn(old_id, str(json.loads(capture.stdout.decode("ascii"))))
+        self.assertIn(label, str(json.loads(capture.stdout.decode("ascii"))))
+        baseline = self.tmp / "baseline.json"
+        baseline.write_bytes(capture.stdout)
+
+        for prior in (self.old, baseline):
+            result = run(prior, self.new, "--format", "json")
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertEqual(result.stderr, b"")
+            alias = json.loads(result.stdout.decode("ascii"))["regressions"][0]["suggested_alias"]
+            self.assertEqual(alias["legacy_id"], old_id)
+            self.assertEqual(alias["at_heading"], new_id)
+            self.assertIn(old_id, alias["html"])
+
+        self.put(self.new, "index.html", f'<h2 id="{old_id}">{label}</h2>')
+        result = run(baseline, self.new, "--format", "json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout.decode("ascii"))["regressions"], [])
 
     def test_base_and_external_links(self):
         self.put(self.old,"docs/page.html",'<div id="target"></div>')
