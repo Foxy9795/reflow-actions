@@ -133,6 +133,9 @@
         },
         "text": {
           "$ref": "#/$defs/nonblank"
+        },
+        "requireInitialMismatch": {
+          "type": "boolean"
         }
       }
     },

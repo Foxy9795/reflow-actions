@@ -69,9 +69,11 @@ export function validate(value) {
     list(w.outcomes, 30, p + '.outcomes');
     for (const [j, outcome] of w.outcomes.entries()) {
       const q = `${p}.outcomes[${j}]`;
-      shape(outcome, ['target', 'text'], q);
+      shape(outcome, ['target', 'text', 'requireInitialMismatch'], q);
       locator(outcome.target, q + '.target');
       ensure(outcome.text === undefined || nonempty(outcome.text), q + '.text', 'expected nonempty text');
+      ensure(outcome.requireInitialMismatch === undefined || typeof outcome.requireInitialMismatch === 'boolean',
+        q + '.requireInitialMismatch', 'expected a boolean');
     }
   }
   unique(value.workflows.map(w => w.id), 'workflows');

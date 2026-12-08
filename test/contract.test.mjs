@@ -12,6 +12,7 @@ for (const [name, mutation, error] of [
   ['absolute workflow URL', cfg => cfg.workflows[0].path = 'https://example.com', /origin-relative/],
   ['protocol-relative URL', cfg => cfg.workflows[0].path = '//example.com', /origin-relative/],
   ['backslash URL', cfg => cfg.workflows[0].path = '/'+String.fromCharCode(92)+'example.com', /origin-relative/],
+  ['non-boolean outcome precondition', cfg => cfg.workflows[0].outcomes[0].requireInitialMismatch = 'true', /requireInitialMismatch.*boolean/],
   ['null modes', cfg => cfg.workflows[0].modes = null, /modes.*expected between/],
   ['empty route', cfg => cfg.workflows[0].routes[0].steps = [], /expected between/],
   ['incorrect option', cfg => cfg.workflows[0].routes[0].steps[0].key = 'Escape', /expected Enter/],

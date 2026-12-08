@@ -31,13 +31,16 @@ async function keyboardStep(page, loc, key, tabLimit) {
   }
   throw new Error(`target was not reachable within ${tabLimit} Tab presses`);
 }
+async function outcomeMatches(loc, text) {
+  if (text === undefined) return (await loc.count()) > 0;
+  const candidates = await loc.evaluateAll(elements => elements.map(el => el.innerText));
+  return candidates.some(candidate => typeof candidate === 'string' && compact(candidate) === compact(text));
+}
 async function expectOutcome(page, outcome, timeout) {
   const loc = locator(page, outcome.target).filter({visible: true});
   const end = Date.now() + timeout;
   do {
-    if (outcome.text === undefined ? (await loc.count()) > 0 :
-      (await loc.evaluateAll(elements => elements.map(el => el.innerText)))
-        .some(text => typeof text === 'string' && compact(text) === compact(outcome.text))) return;
+    if (await outcomeMatches(loc, outcome.text)) return;
     await delay(40);
   } while (Date.now() < end);
   throw new Error(outcome.text === undefined ? 'outcome did not become visible' : 'expected visible exact outcome text did not appear');
@@ -62,6 +65,12 @@ async function attempt(browser, viewport, workflow, route, mode, origin, options
     if (!response?.ok()) throw new Error(`initial page did not load successfully (HTTP ${response?.status() ?? '?'})`);
     if (new URL(page.url()).origin !== origin) throw new Error('initial navigation redirected outside the requested origin');
     await visibleTarget(locator(page, workflow.ready), options.timeout);
+    for (const [index, outcome] of workflow.outcomes.entries()) {
+      if (outcome.requireInitialMismatch &&
+          await outcomeMatches(locator(page, outcome.target).filter({visible: true}), outcome.text)) {
+        throw new Error(`outcome ${index + 1} already matched before actions; reset the initial state or change the assertion`);
+      }
+    }
     record.ready = true;
     for (const step of route.steps) {
       const result = {target: step.target, passed: false};

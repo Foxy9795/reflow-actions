@@ -1,6 +1,6 @@
 {
   "name": "reflow-actions",
-  "version": "0.1.0",
+  "version": "0.2.0-rc.1",
   "description": "Check that critical web tasks still work at narrow viewport sizes",
   "license": "MIT",
   "type": "module",
