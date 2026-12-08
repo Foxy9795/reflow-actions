@@ -7,6 +7,6 @@
   "engines": {"node": ">=20"},
   "bin": {"reflow-actions": "./bin/reflow-actions.mjs"},
   "files": ["bin", "src", "examples", "contract.schema.json", "LICENSE"],
-  "scripts": {"test": "node --test", "check": "node bin/reflow-actions.mjs"},
+  "scripts": {"test": "node --test test/cli.test.mjs test/contract.test.mjs", "check": "node bin/reflow-actions.mjs"},
   "dependencies": {"playwright": "1.58.2"}
 }
