@@ -18,7 +18,14 @@ Each tool keeps its own interface and setup. Start in its README; it does not ne
 
 ## Run the receipt demo
 
-Requires Node.js 20+ and Chromium. No npm registry publication is assumed.
+Requires Node.js 20+ and Chromium for browser checks. To validate a contract in
+a fresh checkout before installing dependencies or a browser, run:
+
+```sh
+node bin/reflow-actions.mjs validate examples/receipt.json
+```
+
+For the browser demo, use the following setup. No npm registry publication is assumed.
 
 ```sh
 git clone https://github.com/Foxy9795/reflow-actions.git
