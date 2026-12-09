@@ -7,6 +7,8 @@ import {once} from 'node:events';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {viewportHandler, checkKeyboardViewport} from './viewport-fixture.mjs';
+const viewportEvents = [];
 
 let project, server, base, contract;
 const cli = fileURLToPath(new URL('../bin/reflow-actions.mjs', import.meta.url));
@@ -17,6 +19,7 @@ before(async () => {
   contract.timeoutMs = 700;
   contract.tabLimit = 10;
   server = createServer((request,response) => {
+    if (viewportHandler(viewportEvents, request, response)) return;
     if (request.url.startsWith('/absent')) return response.writeHead(404).end('absent');
     response.writeHead(200, {'content-type':'text/html; charset=utf-8'}).end(body);
   }).listen(0,'127.0.0.1');
@@ -81,4 +84,8 @@ test('optional overflow ceiling fails otherwise working workflow',async () => {
   const result = await check('overflow');
   assert.equal(result.code,1,result.stderr);
   assert.match(result.stdout,/overflows horizontally/);
+});
+
+test('keyboard viewport opt-in measures clipping, focus, and timeouts before any activation', async () => {
+  await checkKeyboardViewport({cli, project, base, events: viewportEvents});
 });

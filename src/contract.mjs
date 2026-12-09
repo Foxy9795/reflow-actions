@@ -60,9 +60,15 @@ export function validate(value) {
       list(route.steps, 30, q + '.steps');
       for (const [k, step] of route.steps.entries()) {
         const s = `${q}.steps[${k}]`;
-        shape(step, ['target', 'key'], s);
+        shape(step, ['target', 'key', 'keyboardMinViewportRatio'], s);
         locator(step.target, s + '.target');
         ensure(step.key === undefined || step.key === 'Enter' || step.key === 'Space', s + '.key', 'expected Enter or Space');
+        if (step.keyboardMinViewportRatio !== undefined) {
+          const ratio = step.keyboardMinViewportRatio;
+          ensure(Number.isFinite(ratio) && ratio > 0 && ratio <= 1, s + '.keyboardMinViewportRatio',
+            'expected a finite number greater than 0 and at most 1');
+          ensure(modes.includes('keyboard'), s + '.keyboardMinViewportRatio', 'requires keyboard mode');
+        }
       }
     }
     unique(w.routes.map(r => r.id), p + '.routes');

@@ -20,10 +20,45 @@ async function visibleTarget(loc, timeout) {
   } while (Date.now() < end);
   throw new Error('no visible target');
 }
-async function keyboardStep(page, loc, key, tabLimit) {
+async function requireKeyboardViewport(loc, minimum, timeout) {
+  let timer;
+  const expired = () => new Error('keyboard viewport observation timed out; key was not pressed');
+  const deadline = new Promise((_, reject) => { timer = setTimeout(() => reject(expired()), timeout); });
+  const inspect = async () => {
+    const target = await loc.elementHandle({timeout});
+    try {
+      const sample = await target.evaluate(el => new Promise(resolve => {
+        if (!el.isConnected || !el.matches(':focus')) return resolve({focused: false});
+        const observer = new IntersectionObserver(([entry]) => {
+          observer.disconnect();
+          const focused = el.isConnected && el.matches(':focus');
+          const intersects = entry.isIntersecting && entry.intersectionRect.width > 0 &&
+            entry.intersectionRect.height > 0;
+          resolve({focused, ratio: intersects ? entry.intersectionRatio : 0});
+        }, {root: null});
+        observer.observe(el);
+      }));
+      const focused = sample.focused &&
+        await target.evaluate(el => el.isConnected && el.matches(':focus'));
+      if (!focused) throw new Error('keyboard focus moved before viewport check completed; key was not pressed');
+      if (!(sample.ratio >= minimum)) {
+        throw new Error(`keyboard target viewport ratio ${sample.ratio.toFixed(3)} is below ${minimum}; key was not pressed`);
+      }
+    } finally {
+      await target.dispose();
+    }
+  };
+  try {
+    await Promise.race([inspect(), deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+async function keyboardStep(page, loc, key, tabLimit, minimum, timeout) {
   if (!(await loc.isEnabled())) throw new Error('target is disabled');
   for (let tabs = 0; tabs <= tabLimit; tabs++) {
     if (await loc.evaluate(el => el.matches(':focus'))) {
+      if (minimum !== undefined) await requireKeyboardViewport(loc, minimum, timeout);
       await page.keyboard.press(key);
       return tabs;
     }
@@ -68,7 +103,8 @@ async function attempt(browser, viewport, workflow, route, mode, origin, options
       record.steps.push(result);
       const element = await visibleTarget(locator(page, step.target), options.timeout);
       if (mode === 'pointer') await element.click();
-      else result.tabs = await keyboardStep(page, element, step.key ?? 'Enter', options.tabLimit);
+      else result.tabs = await keyboardStep(page, element, step.key ?? 'Enter', options.tabLimit,
+        step.keyboardMinViewportRatio, options.timeout);
       result.passed = true;
     }
     for (const outcome of workflow.outcomes) await expectOutcome(page, outcome, options.timeout);

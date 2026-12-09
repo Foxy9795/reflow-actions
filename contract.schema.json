@@ -96,6 +96,11 @@
             "Enter",
             "Space"
           ]
+        },
+        "keyboardMinViewportRatio": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
         }
       }
     },
@@ -146,6 +151,33 @@
         "routes",
         "outcomes"
       ],
+      "if": {
+        "required": ["routes"],
+        "properties": {
+          "routes": {
+            "contains": {
+              "type": "object",
+              "required": ["steps"],
+              "properties": {
+                "steps": {
+                  "contains": {
+                    "type": "object",
+                    "required": ["keyboardMinViewportRatio"]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": ["modes"],
+        "properties": {
+          "modes": {
+            "contains": { "const": "keyboard" }
+          }
+        }
+      },
       "properties": {
         "id": {
           "$ref": "#/$defs/id"
