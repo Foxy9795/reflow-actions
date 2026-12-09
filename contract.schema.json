@@ -133,6 +133,9 @@
         },
         "text": {
           "$ref": "#/$defs/nonblank"
+        },
+        "requireInitialMismatch": {
+          "type": "boolean"
         }
       }
     },
@@ -185,12 +188,62 @@
           "type": "array",
           "minItems": 1,
           "maxItems": 30,
-          "uniqueItems": false,
           "items": {
             "$ref": "#/$defs/outcome"
           }
+        },
+        "outcomeMode": {
+          "enum": [
+            "sequential",
+            "co-visible"
+          ]
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "outcomeMode"
+            ],
+            "properties": {
+              "outcomeMode": {
+                "const": "co-visible"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "outcomes": {
+                "uniqueItems": true,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "target"
+                  ],
+                  "properties": {
+                    "requireInitialMismatch": {
+                      "type": "boolean"
+                    },
+                    "target": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "testId"
+                      ],
+                      "properties": {
+                        "testId": {
+                          "$ref": "#/$defs/nonblank"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   },
   "type": "object",

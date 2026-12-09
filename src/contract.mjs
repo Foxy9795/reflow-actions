@@ -42,7 +42,7 @@ export function validate(value) {
   list(value.workflows, 50, 'workflows');
   for (const [i, w] of value.workflows.entries()) {
     const p = `workflows[${i}]`;
-    shape(w, ['id', 'path', 'ready', 'modes', 'routes', 'outcomes', 'noHorizontalOverflow'], p);
+    shape(w, ['id', 'path', 'ready', 'modes', 'routes', 'outcomes', 'outcomeMode', 'noHorizontalOverflow'], p);
     ensure(id(w.id), p + '.id', 'expected a lowercase slug');
     ensure(typeof w.path === 'string' && /^\/(?![\\/])/.test(w.path) && !/[\\\x00-\x20]/.test(w.path),
       p + '.path', 'expected an origin-relative path starting with one slash');
@@ -66,13 +66,23 @@ export function validate(value) {
       }
     }
     unique(w.routes.map(r => r.id), p + '.routes');
+    ensure(w.outcomeMode === undefined || ['sequential','co-visible'].includes(w.outcomeMode),
+      p + '.outcomeMode', 'expected sequential or co-visible');
     list(w.outcomes, 30, p + '.outcomes');
     for (const [j, outcome] of w.outcomes.entries()) {
       const q = `${p}.outcomes[${j}]`;
-      shape(outcome, ['target', 'text'], q);
+      shape(outcome, ['target', 'text', 'requireInitialMismatch'], q);
       locator(outcome.target, q + '.target');
       ensure(outcome.text === undefined || nonempty(outcome.text), q + '.text', 'expected nonempty text');
+      ensure(outcome.requireInitialMismatch === undefined || typeof outcome.requireInitialMismatch === 'boolean',
+        q + '.requireInitialMismatch', 'expected a boolean');
+      if (w.outcomeMode === 'co-visible') {
+        ensure(record(outcome.target) && nonempty(outcome.target.testId),
+          q + '.target', 'co-visible outcomes require {testId}');
+        ensure(outcome.text === undefined, q + '.text', 'co-visible outcomes are visibility-only');
+      }
     }
+    if (w.outcomeMode === 'co-visible') unique(w.outcomes.map(o => o.target.testId), p + '.outcomes');
   }
   unique(value.workflows.map(w => w.id), 'workflows');
   return value;

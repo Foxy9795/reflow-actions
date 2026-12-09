@@ -31,16 +31,36 @@ async function keyboardStep(page, loc, key, tabLimit) {
   }
   throw new Error(`target was not reachable within ${tabLimit} Tab presses`);
 }
+async function outcomeMatches(loc, text) {
+  if (text === undefined) return (await loc.count()) > 0;
+  const candidates = await loc.evaluateAll(elements => elements.map(el => el.innerText));
+  return candidates.some(candidate => typeof candidate === 'string' && compact(candidate) === compact(text));
+}
 async function expectOutcome(page, outcome, timeout) {
   const loc = locator(page, outcome.target).filter({visible: true});
   const end = Date.now() + timeout;
   do {
-    if (outcome.text === undefined ? (await loc.count()) > 0 :
-      (await loc.evaluateAll(elements => elements.map(el => el.innerText)))
-        .some(text => typeof text === 'string' && compact(text) === compact(outcome.text))) return;
+    if (await outcomeMatches(loc, outcome.text)) return;
     await delay(40);
   } while (Date.now() < end);
   throw new Error(outcome.text === undefined ? 'outcome did not become visible' : 'expected visible exact outcome text did not appear');
+}
+function coVisibleRoot(page, outcomes) {
+  // Each observation is a single native Playwright locator query. Nested
+  // has filters remain in the main document body and can see open shadows.
+  // No per-target awaits: a sequence of different visible states is not a pass.
+  return outcomes.reduce((body, {target}) =>
+    body.filter({has: page.getByTestId(target.testId).filter({visible: true})}),
+  page.locator('body'));
+}
+async function expectCoVisibleOutcomes(page, outcomes, timeout) {
+  const root = coVisibleRoot(page, outcomes);
+  try {
+    await root.waitFor({state:'attached', timeout});
+  } catch (error) {
+    if (error.name !== 'TimeoutError') throw error;
+    throw new Error('co-visible outcomes did not appear together within ' + timeout + 'ms');
+  }
 }
 async function attempt(browser, viewport, workflow, route, mode, origin, options) {
   const context = await browser.newContext({viewport: {width: viewport.width, height: viewport.height},
@@ -62,6 +82,14 @@ async function attempt(browser, viewport, workflow, route, mode, origin, options
     if (!response?.ok()) throw new Error(`initial page did not load successfully (HTTP ${response?.status() ?? '?'})`);
     if (new URL(page.url()).origin !== origin) throw new Error('initial navigation redirected outside the requested origin');
     await visibleTarget(locator(page, workflow.ready), options.timeout);
+    for (const [index, outcome] of workflow.outcomes.entries()) {
+      if (outcome.requireInitialMismatch &&
+          (workflow.outcomeMode === 'co-visible'
+            ? (await coVisibleRoot(page, [outcome]).count()) > 0
+            : await outcomeMatches(locator(page, outcome.target).filter({visible: true}), outcome.text))) {
+        throw new Error(`outcome ${index + 1} already matched before actions; reset the initial state or change the assertion`);
+      }
+    }
     record.ready = true;
     for (const step of route.steps) {
       const result = {target: step.target, passed: false};
@@ -71,7 +99,11 @@ async function attempt(browser, viewport, workflow, route, mode, origin, options
       else result.tabs = await keyboardStep(page, element, step.key ?? 'Enter', options.tabLimit);
       result.passed = true;
     }
-    for (const outcome of workflow.outcomes) await expectOutcome(page, outcome, options.timeout);
+    if (workflow.outcomeMode === 'co-visible') {
+      await expectCoVisibleOutcomes(page, workflow.outcomes, options.timeout);
+    } else {
+      for (const outcome of workflow.outcomes) await expectOutcome(page, outcome, options.timeout);
+    }
     if (new URL(page.url()).origin !== origin) throw new Error('action navigated outside the requested origin');
     record.overflowPx = await page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth));
     if (workflow.noHorizontalOverflow && record.overflowPx > 1) {

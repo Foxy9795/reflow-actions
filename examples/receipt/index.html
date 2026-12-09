@@ -14,9 +14,12 @@ button{margin:4px}#receipt{min-height:1em}main #more,main #menu{display:none}
 portal.dataset.mode=new URLSearchParams(location.search).get('mode')||'missing';
 if(portal.dataset.mode==='keyboard')download.tabIndex=-1;
 if(portal.dataset.mode==='overflow')document.body.style.minWidth='700px';
+const stale=portal.dataset.mode==='stale-outcome' && matchMedia('(max-width: 400px)').matches;
+if(stale)receipt.textContent='Receipt is ready';
 begin.onclick=()=>actions.hidden=false;
 more.onclick=()=>portal.dataset.open='yes';
 download.onclick=document.getElementById('menu-download').onclick=()=>{
+  if(stale)return;
   if(portal.dataset.mode==='hidden-outcome')receipt.innerHTML='<span hidden>Receipt is ready</span>';
   else if(portal.dataset.mode==='visible-plus-hidden')receipt.innerHTML='<span>Receipt is ready</span><span hidden>Diagnostic only</span>';
   else receipt.textContent=portal.dataset.mode==='wrong-outcome'?'Receipt is unavailable':'Receipt is ready';
