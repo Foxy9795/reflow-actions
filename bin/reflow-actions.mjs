@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 import {readFile, writeFile} from 'node:fs/promises';
 import {parseArgs} from 'node:util';
-import {run} from '../src/runner.mjs';
 import {validate} from '../src/contract.mjs';
 
 const usage = `Usage:
@@ -43,6 +42,12 @@ try {
     else {
       if (!values['base-url']) throw new Error('--base-url is required');
       if (!['text', 'json', 'junit'].includes(values.format)) throw new Error('unsupported --format');
+      const {run} = await import('../src/runner.mjs').catch(error => {
+        if (error.code === 'ERR_MODULE_NOT_FOUND') {
+          throw new Error('Browser runtime unavailable. Run npm ci in this checkout, or reinstall the packaged CLI.', {cause: error});
+        }
+        throw error;
+      });
       const report = await run(contract, {baseUrl: values['base-url'], browserPath: values.browser, storageState: values['storage-state']});
       const output = formatReport(report, values.format) + '\n';
       if (values.output) await writeFile(values.output, output);

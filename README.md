@@ -18,7 +18,14 @@ Each tool keeps its own interface and setup. Start in its README; it does not ne
 
 ## Run the receipt demo
 
-Requires Node.js 20+ and Chromium. No npm registry publication is assumed.
+Requires Node.js 20+ and Chromium for browser checks. To validate a contract in
+a fresh checkout before installing dependencies or a browser, run:
+
+```sh
+node bin/reflow-actions.mjs validate examples/receipt.json
+```
+
+For the browser demo, use the following setup. No npm registry publication is assumed.
 
 ```sh
 git clone https://github.com/Foxy9795/reflow-actions.git
@@ -46,10 +53,12 @@ Copy [the receipt contract](examples/receipt.json) or [the Grafana example](exam
 - Give each viewport and workflow a stable ID. Start narrow enough to check your controls, with a wide control case.
 - Choose a readiness locator specific to the page, and name every supported route. Each attempt starts in a fresh browser context. There is no automatic task discovery.
 - Prefer exact accessible locators like `{"role":"button","name":"Download receipt"}`; `{"label":"Email"}`, `{"testId":"receipt-status"}`, and CSS are supported. Interactive targets must resolve to one visible element.
-- Require a visible outcome, optionally with the exact rendered text of an HTML element (whitespace normalized; hidden descendants do not count). Choose an outcome that isn't already true at page load, so it actually distinguishes success.
+- Require a visible outcome, optionally with the exact rendered text of an HTML element (whitespace normalized; hidden descendants do not count). Choose an outcome that isn't already true at page load, so it actually distinguishes success. Set `"requireInitialMismatch": true` on that outcome to enforce this: if it already matches immediately after readiness and before any actions, the case reports a setup error (exit 2). With text, existing visible text is allowed as long as it does not match; without text, the target must not start visible. This guards against stale success results; it does not prove that a later change was caused by the action.
 - `"modes": ["pointer", "keyboard"]` adds a real Tab-and-activate pass. Use `"key": "Space"` for a step that requires Space; otherwise it uses Enter. The default is pointer only. Use `tabLimit` to tune the maximum steps.
+- Opt in per keyboard step with `"keyboardMinViewportRatio": 0.9` to require at least 90% of the already focused element to intersect the emulated viewport, including overflow clipping, before pressing its key. Use a number greater than 0 and at most 1 in a workflow that includes keyboard mode. Reflow does not scroll the target for this check; native Tab scrolling still occurs as usual. A failed, timed-out, or defocused observation stops that attempt before activation. Pointer and non-opted-in steps keep their previous behavior. This is a single geometric observation, not a guarantee about overlays, focus-ring visibility, mobile visual viewport, or focus and position changing between the check and keypress.
 - With `"noHorizontalOverflow": true`, the completed page also fails if its document overflows horizontally by more than one CSS pixel. Omit this flag for layouts with intentional document-level overflow.
-- Adjust `timeoutMs` if your app needs longer to load or update. Outcomes and step targets are checked individually.
+- Adjust `timeoutMs` if your app needs longer to load or update. By default (`"outcomeMode": "sequential"`), outcomes and step targets are checked individually.
+- Set `"outcomeMode": "co-visible"` to require distinct visibility-only `{target:{testId:"..."}}` outcomes together in one Playwright observation with one shared timeout. Only main-document body descendants count, including open shadow roots but not iframes. This is not persistence or application-level atomicity. Each flagged `requireInitialMismatch` outcome is checked individually in the same scope before actions. The runtime rejects repeated test IDs even when schema uniqueItems sees different flag values.
 
 ## CI and reports
 
