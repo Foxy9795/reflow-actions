@@ -4,7 +4,7 @@
 
 Reflow Actions runs the same task contract at several viewport sizes. It clicks or uses real Tab navigation, follows a valid alternative like a More menu, and checks a visible outcome. It returns a failing exit code and can write JSON or JUnit for CI.
 
-A page with no horizontal scrollbar can still hide an important control. In an archived experiment on two actual Grafana builds, a workflow test found a narrow-screen Sort regression that axe-core and two overflow-oriented checks missed. A handwritten Playwright test caught it too; this tool offers a shared, declarative test format, not a better browser engine. See [the release rerun](evidence/RELEASE-VALIDATION.md) and [the original comparator evidence and caveats](evidence/CONTRACT-VALIDATION.md).
+A page with no horizontal scrollbar can still hide an important control. In an archived experiment on two actual Grafana builds, a workflow test found a narrow-screen Sort regression that axe-core and two overflow-oriented checks missed. A handwritten Playwright test caught it too; this tool offers a shared, declarative test format, not a better browser engine. See [the release rerun](https://github.com/Foxy9795/reflow-actions/blob/0b2414fae2868d01bf891caf09fe8076fda5d6e6/evidence/RELEASE-VALIDATION.md) and [the original comparator evidence and caveats](https://github.com/Foxy9795/reflow-actions/blob/0b2414fae2868d01bf891caf09fe8076fda5d6e6/evidence/CONTRACT-VALIDATION.md).
 
 ## Related tools maintained here
 
@@ -12,11 +12,30 @@ Each tool keeps its own interface and setup. Start in its README; it does not ne
 
 | Tool | What it does |
 | --- | --- |
-| [anchor-ledger](tools/anchor-ledger/README.md) | Detect published documentation links that lose their targets. |
-| [caption-access-studio](tools/caption-access-studio/README.md) | Audit and retime captions offline. |
-| [reading-path-studio](tools/reading-path-studio/README.md) | Review scanned PDF reading order and export structured HTML. |
+| [anchor-ledger](https://github.com/Foxy9795/reflow-actions/blob/0b2414fae2868d01bf891caf09fe8076fda5d6e6/tools/anchor-ledger/README.md) | Detect published documentation links that lose their targets. |
+| [caption-access-studio](https://github.com/Foxy9795/reflow-actions/blob/0b2414fae2868d01bf891caf09fe8076fda5d6e6/tools/caption-access-studio/README.md) | Audit and retime captions offline. |
+| [reading-path-studio](https://github.com/Foxy9795/reflow-actions/blob/0b2414fae2868d01bf891caf09fe8076fda5d6e6/tools/reading-path-studio/README.md) | Review scanned PDF reading order and export structured HTML. |
 
-## Run the receipt demo
+## Install a reviewed package tarball
+
+In a separate Node.js project, install a reviewed local tarball. The filename
+below describes this candidate, not a package assumed to be live on npm.
+
+```sh
+npm install --ignore-scripts ./reflow-actions-0.2.0-rc.2.tgz
+node node_modules/reflow-actions/bin/reflow-actions.mjs validate node_modules/reflow-actions/examples/receipt.json
+```
+
+Installation resolves the pinned Playwright JavaScript dependency; a fully
+offline install also requires a prepared npm cache and `--offline`. Contract
+validation does not launch or download a browser. Before browser checks,
+install a compatible Chromium, for example with `npx playwright install chromium`
+after installation, or set `--browser /path/to/chromium` on the check command.
+Chromium is not bundled. The receipt/Grafana examples and schema ship in
+the package; contributor tests, evidence, and separately maintained
+tools require the repository checkout.
+
+## Run the receipt demo from a checkout
 
 Requires Node.js 20+ and Chromium for browser checks. To validate a contract in
 a fresh checkout before installing dependencies or a browser, run:
@@ -48,7 +67,7 @@ If dependencies are missing on Linux, run `npx playwright install --with-deps ch
 
 ## Write a contract
 
-Copy [the receipt contract](examples/receipt.json) or [the Grafana example](examples/grafana.json). The [JSON schema](contract.schema.json) helps editors flag misspellings, and the CLI checks IDs and cross-field constraints.
+Copy [the receipt contract](https://github.com/Foxy9795/reflow-actions/blob/0b2414fae2868d01bf891caf09fe8076fda5d6e6/examples/receipt.json) or [the Grafana example](https://github.com/Foxy9795/reflow-actions/blob/0b2414fae2868d01bf891caf09fe8076fda5d6e6/examples/grafana.json). The [JSON schema](https://github.com/Foxy9795/reflow-actions/blob/0b2414fae2868d01bf891caf09fe8076fda5d6e6/contract.schema.json) helps editors flag misspellings, and the CLI checks IDs and cross-field constraints.
 
 - Give each viewport and workflow a stable ID. Start narrow enough to check your controls, with a wide control case.
 - Choose a readiness locator specific to the page, and name every supported route. Each attempt starts in a fresh browser context. There is no automatic task discovery.
@@ -77,10 +96,10 @@ npm test
 npm pack --dry-run
 ```
 
-The test suite launches the packaged CLI and an isolated local HTTP server, and exercises pass, fail and setup-error paths in Chromium. You can set `REFLOW_TEST_BROWSER` to an installed Chromium binary.
+The checkout test suite launches the CLI and an isolated local HTTP server, and exercises pass, fail and setup-error paths in Chromium. You can set `REFLOW_TEST_BROWSER` to an installed Chromium binary.
 
 ## Scope
 
 This is a preview for declared behavior in Chromium desktop viewport emulation, not a WCAG conformance checker. It doesn't replace screen reader, switch control, actual zoom, touch or multi-engine testing. Keyboard mode checks sequential focus and Enter/Space actions; composite keyboard navigation (arrow keys, roving focus, custom shortcuts), drag/drop, input typing, popups and iframe selectors aren't covered. Report files may contain contract selectors and browser diagnostic details; review before sharing.
 
-MIT licensed. See [CONTRIBUTING.md](CONTRIBUTING.md) to submit a reproducible workflow.
+MIT licensed. See [CONTRIBUTING.md](https://github.com/Foxy9795/reflow-actions/blob/0b2414fae2868d01bf891caf09fe8076fda5d6e6/CONTRIBUTING.md) to submit a reproducible workflow.

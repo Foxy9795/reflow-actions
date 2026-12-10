@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0-rc.2
+
+- Add opt-in keyboard viewport measurements, simultaneous visibility outcomes,
+  and a guard against an already-satisfied outcome before actions.
+- Validate contracts without initialising the browser dependency.
+- Document the tarball install and Chromium setup separately from checkout
+  development, with repository and issue tracker links in package metadata.
+
+The existing GitHub prerelease tag is unchanged. This identifies the candidate
+package, not a claim of npm publication.
+
 ## 0.1.0
 
 - Installable CLI and versioned JSON workflow contracts with strict validation.

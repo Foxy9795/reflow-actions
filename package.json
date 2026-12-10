@@ -1,12 +1,15 @@
 {
   "name": "reflow-actions",
-  "version": "0.1.0",
+  "version": "0.2.0-rc.2",
   "description": "Check that critical web tasks still work at narrow viewport sizes",
   "license": "MIT",
+  "repository": {"type": "git", "url": "git+https://github.com/Foxy9795/reflow-actions.git"},
+  "homepage": "https://github.com/Foxy9795/reflow-actions#readme",
+  "bugs": {"url": "https://github.com/Foxy9795/reflow-actions/issues"},
   "type": "module",
   "engines": {"node": ">=20"},
   "bin": {"reflow-actions": "./bin/reflow-actions.mjs"},
-  "files": ["bin", "src", "examples", "contract.schema.json", "LICENSE"],
+  "files": ["bin", "src", "examples", "contract.schema.json", "CHANGELOG.md", "LICENSE"],
   "scripts": {"test": "node --test test/cli.test.mjs test/contract.test.mjs test/cli-bootstrap.test.mjs test/co-visible.test.mjs", "check": "node bin/reflow-actions.mjs"},
   "dependencies": {"playwright": "1.58.2"}
 }
