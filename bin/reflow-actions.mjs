@@ -11,20 +11,24 @@ const usage = `Usage:
 Exit codes: 0 passed, 1 workflow failed, 2 setup/readiness error.`;
 const xml = value => String(value).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '').replace(/[&<>"']/g,
   char => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'}[char]));
+const viewportLabel = result => result.viewportTransition ?
+  result.viewport.id + ' → ' + result.viewportTransition.to.id : result.viewport.id;
 function formatReport(report, format) {
   if (format === 'json') return JSON.stringify(report, null, 2);
   if (format === 'junit') {
     const cases = report.results.map(result => {
       const problem = result.status === 'passed' ? '' : `<${result.status === 'error' ? 'error' : 'failure'}>${xml(result.attempts.map(attempt => attempt.route + ': ' + attempt.error).join('\n'))}</${result.status === 'error' ? 'error' : 'failure'}>`;
-      return `  <testcase classname="${xml(result.workflow)}" name="${xml(result.viewport.id + ' / ' + result.mode)}">${problem}</testcase>`;
+      return `  <testcase classname="${xml(result.workflow)}" name="${xml(viewportLabel(result) + ' / ' + result.mode)}">${problem}</testcase>`;
     });
     return `<?xml version="1.0" encoding="UTF-8"?>\n<testsuite name="Reflow Actions" tests="${cases.length}" failures="${report.results.filter(x => x.status === 'failed').length}" errors="${report.results.filter(x => x.status === 'error').length}">\n${cases.join('\n')}\n</testsuite>`;
   }
   return report.results.map(result => {
-    const {width,height,id} = result.viewport;
+    const {width,height} = result.viewport;
+    const to = result.viewportTransition?.to;
+    const dimensions = to ? `${width}×${height} → ${to.width}×${to.height}` : `${width}×${height}`;
     const details = result.status === 'passed' ? `via ${result.route}` :
       result.attempts.map(attempt => `${attempt.route}: ${attempt.error?.split('\n')[0]}`).join('; ');
-    return `${result.status.toUpperCase()} ${result.workflow} / ${id} (${width}×${height}) / ${result.mode}: ${details}`;
+    return `${result.status.toUpperCase()} ${result.workflow} / ${viewportLabel(result)} (${dimensions}) / ${result.mode}: ${details}`;
   }).join('\n');
 }
 try {

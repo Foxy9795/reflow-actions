@@ -10,6 +10,6 @@
   "engines": {"node": ">=20"},
   "bin": {"reflow-actions": "./bin/reflow-actions.mjs"},
   "files": ["bin", "src", "examples", "contract.schema.json", "CHANGELOG.md", "LICENSE"],
-  "scripts": {"test": "node --test test/cli.test.mjs test/contract.test.mjs test/cli-bootstrap.test.mjs test/co-visible.test.mjs", "check": "node bin/reflow-actions.mjs"},
+  "scripts": {"test": "node --test test/cli.test.mjs test/contract.test.mjs test/cli-bootstrap.test.mjs test/co-visible.test.mjs test/viewport-transition.test.mjs", "check": "node bin/reflow-actions.mjs"},
   "dependencies": {"playwright": "1.58.2"}
 }

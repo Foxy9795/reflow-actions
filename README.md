@@ -79,6 +79,32 @@ Copy [the receipt contract](https://github.com/Foxy9795/reflow-actions/blob/0b24
 - Adjust `timeoutMs` if your app needs longer to load or update. By default (`"outcomeMode": "sequential"`), outcomes and step targets are checked individually.
 - Set `"outcomeMode": "co-visible"` to require distinct visibility-only `{target:{testId:"..."}}` outcomes together in one Playwright observation with one shared timeout. Only main-document body descendants count, including open shadow roots but not iframes. This is not persistence or application-level atomicity. Each flagged `requireInitialMismatch` outcome is checked individually in the same scope before actions. The runtime rejects repeated test IDs even when schema uniqueItems sees different flag values.
 
+### Same-session resizing
+
+This option is for this development checkout. It is not supported by the published
+0.2.0-rc.2 tarball or the schema pinned in the receipt example above. Use
+[the schema from this checkout](./contract.schema.json) for contracts that include it.
+
+To test a layout change without losing page state, add one optional field to a workflow:
+
+```json
+"viewportTransition": {"from": "narrow", "to": "wide", "afterStep": 1}
+```
+
+Use two declared viewport IDs with different dimensions. As soon as the specified
+1-based input action resolves, Reflow resizes the same page without reloading or
+moving focus itself. It does not wait for arbitrary asynchronous application work;
+when destination readiness matters, use a subsequent target that only becomes
+visible once the destination is ready. Every alternative route must have at least
+one later action. Final outcome and overflow checks use the destination viewport.
+Alternative routes still start with a fresh context; each attempt can resize at most once.
+
+An opted-in workflow runs this transition once per input mode rather than the
+fresh-viewport matrix. Keep a separate workflow without this field to test fresh
+loads too. Text and JUnit label the case `narrow → wide`. JSON keeps `viewport`
+as the starting viewport and adds `viewportTransition: {to, afterStep}`; an
+attempt includes that field only if its resize completed.
+
 ## CI and reports
 
 Start the app and wait for its health endpoint, then run:

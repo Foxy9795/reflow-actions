@@ -97,7 +97,7 @@ async function expectCoVisibleOutcomes(page, outcomes, timeout) {
     throw new Error('co-visible outcomes did not appear together within ' + timeout + 'ms');
   }
 }
-async function attempt(browser, viewport, workflow, route, mode, origin, options) {
+async function attempt(browser, viewport, workflow, route, mode, origin, options, transition) {
   const context = await browser.newContext({viewport: {width: viewport.width, height: viewport.height},
     storageState: options.storageState, locale: options.locale ?? 'en-US', serviceWorkers: 'block'});
   const page = await context.newPage();
@@ -126,7 +126,7 @@ async function attempt(browser, viewport, workflow, route, mode, origin, options
       }
     }
     record.ready = true;
-    for (const step of route.steps) {
+    for (const [index, step] of route.steps.entries()) {
       const result = {target: step.target, passed: false};
       record.steps.push(result);
       const element = await visibleTarget(locator(page, step.target), options.timeout);
@@ -134,6 +134,11 @@ async function attempt(browser, viewport, workflow, route, mode, origin, options
       else result.tabs = await keyboardStep(page, element, step.key ?? 'Enter', options.tabLimit,
         step.keyboardMinViewportRatio, options.timeout);
       result.passed = true;
+      if (transition?.afterStep === index + 1) {
+        const {width, height} = transition.to;
+        await page.setViewportSize({width, height});
+        record.viewportTransition = transition;
+      }
     }
     if (workflow.outcomeMode === 'co-visible') {
       await expectCoVisibleOutcomes(page, workflow.outcomes, options.timeout);
@@ -160,19 +165,25 @@ export async function run(contract, options) {
   const results = [];
   try {
     for (const workflow of contract.workflows) {
-      for (const viewport of contract.viewports) {
+      const choice = workflow.viewportTransition;
+      const transition = choice && {
+        to: contract.viewports.find(viewport => viewport.id === choice.to),
+        afterStep: choice.afterStep
+      };
+      const starts = choice ? contract.viewports.filter(viewport => viewport.id === choice.from) : contract.viewports;
+      for (const viewport of starts) {
         for (const mode of workflow.modes ?? ['pointer']) {
           const attempts = [];
           for (const route of workflow.routes) {
             const result = await attempt(browser, viewport, workflow, route, mode, origin, {
               ...options, timeout: contract.timeoutMs ?? 3000, tabLimit: contract.tabLimit ?? 40
-            });
+            }, transition);
             attempts.push(result);
             // A bad target environment is not evidence of a responsive workflow regression.
             if (!result.ready || result.status === 'passed') break;
           }
           const selected = attempts.find(item => item.status === 'passed');
-          results.push({workflow: workflow.id, viewport, mode, status: selected ? 'passed' :
+          results.push({workflow: workflow.id, viewport, ...(transition ? {viewportTransition: transition} : {}), mode, status: selected ? 'passed' :
             attempts.some(item => !item.ready) ? 'error' : 'failed', ...(selected ? {route: selected.route} : {}), attempts});
         }
       }

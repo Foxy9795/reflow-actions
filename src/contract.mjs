@@ -42,7 +42,7 @@ export function validate(value) {
   list(value.workflows, 50, 'workflows');
   for (const [i, w] of value.workflows.entries()) {
     const p = `workflows[${i}]`;
-    shape(w, ['id', 'path', 'ready', 'modes', 'routes', 'outcomes', 'outcomeMode', 'noHorizontalOverflow'], p);
+    shape(w, ['id', 'path', 'ready', 'modes', 'routes', 'outcomes', 'outcomeMode', 'noHorizontalOverflow', 'viewportTransition'], p);
     ensure(id(w.id), p + '.id', 'expected a lowercase slug');
     ensure(typeof w.path === 'string' && /^\/(?![\\/])/.test(w.path) && !/[\\\x00-\x20]/.test(w.path),
       p + '.path', 'expected an origin-relative path starting with one slash');
@@ -52,12 +52,25 @@ export function validate(value) {
     ensure(modes.every(mode), p + '.modes', 'expected pointer or keyboard');
     unique(modes, p + '.modes');
     ensure(w.noHorizontalOverflow === undefined || typeof w.noHorizontalOverflow === 'boolean', p, 'noHorizontalOverflow must be boolean');
+    const transition = w.viewportTransition;
+    if (transition !== undefined) {
+      const q = p + '.viewportTransition';
+      shape(transition, ['from', 'to', 'afterStep'], q);
+      const from = value.viewports.find(v => v.id === transition.from);
+      const to = value.viewports.find(v => v.id === transition.to);
+      ensure(from !== undefined && to !== undefined, q, 'from and to must name declared viewports');
+      ensure(from !== to && (from.width !== to.width || from.height !== to.height),
+        q, 'from and to must have different dimensions');
+      ensure(smallInt(transition.afterStep, 29), q + '.afterStep', 'expected an integer between 1 and 29');
+    }
     list(w.routes, 12, p + '.routes');
     for (const [j, route] of w.routes.entries()) {
       const q = `${p}.routes[${j}]`;
       shape(route, ['id', 'steps'], q);
       ensure(id(route.id), q, 'expected a lowercase slug id');
       list(route.steps, 30, q + '.steps');
+      if (transition !== undefined) ensure(transition.afterStep < route.steps.length,
+        q + '.steps', 'viewportTransition.afterStep must be before the final step in every route');
       for (const [k, step] of route.steps.entries()) {
         const s = `${q}.steps[${k}]`;
         shape(step, ['target', 'key', 'keyboardMinViewportRatio'], s);

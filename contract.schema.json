@@ -204,6 +204,17 @@
             ]
           }
         },
+        "viewportTransition": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["from", "to", "afterStep"],
+          "properties": {
+            "from": {"$ref": "#/$defs/id"},
+            "to": {"$ref": "#/$defs/id"},
+            "afterStep": {"type": "integer", "minimum": 1, "maximum": 29}
+          },
+          "description": "Resize the same page once after a completed action. The CLI also checks declared viewport IDs, different dimensions, and a following step in every route."
+        },
         "noHorizontalOverflow": {
           "type": "boolean"
         },
