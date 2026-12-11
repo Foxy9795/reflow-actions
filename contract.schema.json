@@ -82,6 +82,31 @@
       }
     },
     "step": {
+      "oneOf": [
+        { "$ref": "#/$defs/activationStep" },
+        { "$ref": "#/$defs/focusStep" }
+      ]
+    },
+    "focusStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target", "press", "expectFocus"],
+      "properties": {
+        "target": { "$ref": "#/$defs/locator" },
+        "press": { "enum": ["Tab", "Shift+Tab", "Escape"] },
+        "expectFocus": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "maxProperties": 1,
+          "properties": {
+            "target": { "$ref": "#/$defs/locator" },
+            "within": { "$ref": "#/$defs/locator" }
+          }
+        }
+      }
+    },
+    "activationStep": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -232,6 +257,30 @@
         }
       },
       "allOf": [
+        {
+          "if": {
+            "required": ["routes"],
+            "properties": {
+              "routes": {
+                "contains": {
+                  "type": "object",
+                  "required": ["steps"],
+                  "properties": {
+                    "steps": {
+                      "contains": { "type": "object", "required": ["press"] }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": ["modes"],
+            "properties": {
+              "modes": { "const": ["keyboard"] }
+            }
+          }
+        },
         {
           "if": {
             "required": [

@@ -66,6 +66,28 @@ async function keyboardStep(page, loc, key, tabLimit, minimum, timeout) {
   }
   throw new Error(`target was not reachable within ${tabLimit} Tab presses`);
 }
+async function rawKeyboardStep(page, source, step, tabLimit, result) {
+  const within = Object.hasOwn(step.expectFocus, 'within');
+  const expected = locator(page, within ? step.expectFocus.within : step.expectFocus.target)
+    .filter({visible: true});
+  for (let tabs = 0; tabs <= tabLimit; tabs++) {
+    const focus = await source.evaluateAll(elements => elements.map(el => el.isConnected && el.matches(':focus')));
+    if (focus.length !== 1) throw new Error('keyboard source no longer matches exactly one visible target');
+    if (focus[0]) {
+      result.tabs = tabs;
+      await page.keyboard.press(step.press);
+      const match = await expected.evaluateAll((elements, selector) =>
+        elements.map(el => el.isConnected && el.matches(selector)), within ? ':focus-within' : ':focus');
+      if (match.length !== 1) {
+        throw new Error(`after ${step.press}, expected exactly one visible focus ${within ? 'region' : 'target'}; found ${match.length}`);
+      }
+      if (!match[0]) throw new Error(`after ${step.press}, focus did not ${within ? 'land within the expected region' : 'land on the expected target'}`);
+      return;
+    }
+    if (tabs < tabLimit) await page.keyboard.press('Tab');
+  }
+  throw new Error(`target was not reachable within ${tabLimit} Tab presses`);
+}
 async function outcomeMatches(loc, text) {
   if (text === undefined) return (await loc.count()) > 0;
   const candidates = await loc.evaluateAll(elements => elements.map(el => el.innerText));
@@ -128,9 +150,11 @@ async function attempt(browser, viewport, workflow, route, mode, origin, options
     record.ready = true;
     for (const step of route.steps) {
       const result = {target: step.target, passed: false};
+      if (step.press !== undefined) Object.assign(result, {press: step.press, expectFocus: step.expectFocus});
       record.steps.push(result);
       const element = await visibleTarget(locator(page, step.target), options.timeout);
       if (mode === 'pointer') await element.click();
+      else if (step.press !== undefined) await rawKeyboardStep(page, element, step, options.tabLimit, result);
       else result.tabs = await keyboardStep(page, element, step.key ?? 'Enter', options.tabLimit,
         step.keyboardMinViewportRatio, options.timeout);
       result.passed = true;

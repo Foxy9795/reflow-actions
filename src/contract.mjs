@@ -60,6 +60,20 @@ export function validate(value) {
       list(route.steps, 30, q + '.steps');
       for (const [k, step] of route.steps.entries()) {
         const s = `${q}.steps[${k}]`;
+        if (record(step) && (Object.hasOwn(step, 'press') || Object.hasOwn(step, 'expectFocus'))) {
+          shape(step, ['target', 'press', 'expectFocus'], s);
+          locator(step.target, s + '.target');
+          ensure(['Tab', 'Shift+Tab', 'Escape'].includes(step.press), s + '.press',
+            'expected Tab, Shift+Tab, or Escape');
+          const f = s + '.expectFocus';
+          shape(step.expectFocus, ['target', 'within'], f);
+          const keys = Object.keys(step.expectFocus);
+          ensure(keys.length === 1, f, 'expected exactly one of target or within');
+          locator(step.expectFocus[keys[0]], f + '.' + keys[0]);
+          ensure(modes.length === 1 && modes[0] === 'keyboard', s + '.press',
+            'requires modes: ["keyboard"]');
+          continue;
+        }
         shape(step, ['target', 'key', 'keyboardMinViewportRatio'], s);
         locator(step.target, s + '.target');
         ensure(step.key === undefined || step.key === 'Enter' || step.key === 'Space', s + '.key', 'expected Enter or Space');
