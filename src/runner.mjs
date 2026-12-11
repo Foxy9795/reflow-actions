@@ -67,9 +67,25 @@ async function keyboardStep(page, loc, key, tabLimit, minimum, timeout) {
   throw new Error(`target was not reachable within ${tabLimit} Tab presses`);
 }
 async function outcomeMatches(loc, text) {
-  if (text === undefined) return (await loc.count()) > 0;
-  const candidates = await loc.evaluateAll(elements => elements.map(el => el.innerText));
-  return candidates.some(candidate => typeof candidate === 'string' && compact(candidate) === compact(text));
+  const hasText = text !== undefined;
+  const candidates = await loc.evaluateAll((elements, hasText) => {
+    const isNotTransparent = element => {
+      for (let node = element; node;) {
+        const style = getComputedStyle(node);
+        // Opacity on a boxless display:contents element does not group its children.
+        if (style.display !== 'contents' && Number(style.opacity) === 0) return false;
+        // Top-layer elements and their descendants do not inherit ancestor opacity effects.
+        if (node.matches(':modal, :popover-open, :fullscreen')) break;
+        // Follow the rendered ancestry across slots and open shadow roots.
+        node = node.assignedSlot ?? node.parentElement ?? node.getRootNode().host;
+      }
+      return true;
+    };
+    return elements.filter(isNotTransparent).map(el => hasText ? el.innerText : true);
+  }, hasText);
+  return hasText
+    ? candidates.some(candidate => typeof candidate === 'string' && compact(candidate) === compact(text))
+    : candidates.length > 0;
 }
 async function expectOutcome(page, outcome, timeout) {
   const loc = locator(page, outcome.target).filter({visible: true});
