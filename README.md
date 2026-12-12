@@ -18,10 +18,13 @@ Each tool keeps its own interface and setup. Start in its README; it does not ne
 
 ## Install a reviewed package tarball
 
-In a separate Node.js project, install a reviewed local tarball. The filename
-below describes this candidate, not a package assumed to be live on npm.
+Download the tarball and `SHA256.txt` from the pinned
+[v0.2.0-rc.2 GitHub prerelease](https://github.com/Foxy9795/reflow-actions/releases/tag/v0.2.0-rc.2),
+not the auto-generated source archive. In a separate Node.js project, verify
+the checksum before installing the local tarball. On Linux, run:
 
 ```sh
+sha256sum -c SHA256.txt
 npm install --ignore-scripts ./reflow-actions-0.2.0-rc.2.tgz
 node node_modules/reflow-actions/bin/reflow-actions.mjs validate node_modules/reflow-actions/examples/receipt.json
 ```
@@ -63,7 +66,16 @@ npm run check -- check examples/receipt.json --base-url http://127.0.0.1:3117
 
 The desktop can get a receipt directly. The 320px layout can get the same receipt through More actions. Both a mouse and a keyboard must work for this demo. Change the example path from `/?mode=menu` to `/?mode=missing` to see how a real task regression fails the build.
 
-If dependencies are missing on Linux, run `npx playwright install --with-deps chromium`. To use a compatible local Chromium binary instead, add `--browser /path/to/chromium`.
+If the Playwright browser download is unavailable, skip that install command.
+Check that your existing Chromium runs with `chromium --version`, then give
+Reflow its executable path:
+
+```sh
+npm run check -- check examples/receipt.json --base-url http://127.0.0.1:3117 --browser /path/to/chromium
+```
+
+If shared libraries are missing on Linux, see
+`npx playwright install --with-deps chromium` for the Playwright-managed browser.
 
 ## Write a contract
 
