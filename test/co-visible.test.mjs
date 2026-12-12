@@ -69,8 +69,8 @@ function runContract(origin, timeoutMs, workflows) {
   return run({version:1, timeoutMs, viewports:[viewport], workflows},
     {baseUrl:origin,browserPath:process.env.REFLOW_TEST_BROWSER});
 }
-async function localPage(call) {
-  const server = createServer((_,res) => res.writeHead(200,{'content-type':'text/html'}).end(actionPage));
+async function localPage(call, html = actionPage) {
+  const server = createServer((_,res) => res.writeHead(200,{'content-type':'text/html'}).end(html));
   server.listen(0,'127.0.0.1');
   await once(server,'listening');
   try { return await call('http://127.0.0.1:' + server.address().port); }
@@ -141,4 +141,55 @@ test('RC mismatch guard runs before real pointer and Tab steps in co-visible mod
     }
     for(const r of results.slice(2)) assert.equal(r.attempts[0].steps[0].passed,true);
   });
+});
+
+test('keyboard activation rejects controls disabled during Tab or viewport observation', async () => {
+  const actionPage = '<!doctype html><body><h1>Ready</h1>' +
+    '<div id="go" role="button" tabindex="0" aria-disabled="false">Run</div>' +
+    '<p id="result" hidden>Complete</p><script>(' +
+    function fixture() {
+      const mode = new URLSearchParams(location.search).get('mode');
+      const action = document.getElementById('go');
+      const result = document.getElementById('result');
+      const disable = () => action.setAttribute('aria-disabled', 'true');
+      if (mode === 'initially-disabled') disable();
+      if (mode === 'on-focus') action.addEventListener('focus', disable, {once: true});
+      if (mode === 'during-viewport') {
+        const NativeIntersectionObserver = window.IntersectionObserver;
+        // Keep the real intersection sample; disable before delivering it to the runner.
+        window.IntersectionObserver = class extends NativeIntersectionObserver {
+          constructor(callback, options) {
+            super((entries, observer) => { disable(); callback(entries, observer); }, options);
+          }
+        };
+      }
+      // Deliberately reveal success if Reflow mistakenly dispatches to a disabled custom control.
+      action.addEventListener('keydown', event => {
+        if (event.key === (mode === 'enabled-space' ? ' ' : 'Enter')) result.hidden = false;
+      });
+    }.toString() + ')();</script></body>';
+  await localPage(async origin => {
+    const cases = [
+      ['on-focus', false], ['during-viewport', true],
+      ['enabled', false], ['enabled-viewport', true], ['enabled-space', false], ['initially-disabled', false],
+    ];
+    const {results} = await runContract(origin, 900, cases.map(([id, checkViewport]) => ({
+      id, path: '/?mode=' + id, ready: 'h1', modes: ['keyboard'],
+      routes: [{id: 'activate', steps: [{
+        target: '#go', ...(id === 'enabled-space' ? {key: 'Space'} : {}),
+        ...(checkViewport ? {keyboardMinViewportRatio: 0.9} : {}),
+      }]}],
+      outcomes: [{target: '#result', text: 'Complete', requireInitialMismatch: true}],
+    })));
+    assert.deepEqual(results.map(row => row.status), ['failed', 'failed', 'passed', 'passed', 'passed', 'failed']);
+    for (const row of results.slice(0, 2)) {
+      assert.match(row.attempts[0].error, /became disabled before keyboard activation; key was not pressed/);
+      assert.equal(row.attempts[0].steps[0].passed, false);
+    }
+    for (const row of results.slice(2, 5)) {
+      assert.equal(row.attempts[0].steps[0].tabs, 1);
+      assert.equal(row.attempts[0].steps[0].passed, true);
+    }
+    assert.match(results[5].attempts[0].error, /^target is disabled$/);
+  }, actionPage);
 });
