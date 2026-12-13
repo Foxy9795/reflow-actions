@@ -16,6 +16,15 @@ Each tool keeps its own interface and setup. Start in its README; it does not ne
 | [caption-access-studio](https://github.com/Foxy9795/reflow-actions/blob/0b2414fae2868d01bf891caf09fe8076fda5d6e6/tools/caption-access-studio/README.md) | Audit and retime captions offline. |
 | [reading-path-studio](https://github.com/Foxy9795/reflow-actions/blob/0b2414fae2868d01bf891caf09fe8076fda5d6e6/tools/reading-path-studio/README.md) | Review scanned PDF reading order and export structured HTML. |
 
+## Registry prerelease (only after publication)
+
+If npm lists this exact release, install it in your test project with a pinned version:
+
+    npm install --save-dev --save-exact reflow-actions@0.2.0-rc.3
+    npm exec --offline -- reflow-actions validate node_modules/reflow-actions/examples/receipt.json
+
+The validation command uses the installed package and needs no browser. To run browser checks, install the pinned Chromium with the local Playwright CLI or supply a compatible Chromium executable with the check command. The tarball steps below are still the supported path when the version is not on npm.
+
 ## Install a reviewed package tarball
 
 Download the tarball and `SHA256.txt` from the pinned

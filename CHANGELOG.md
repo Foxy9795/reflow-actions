@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0-rc.3 (unpublished)
+
+- Prepares package discovery metadata and a prerelease next tag; the tarball remains usable without registry publication.
+- Sequential outcomes distinguish zero-opacity elements and rendered ancestors; keyboard activation rechecks the same focused, enabled element.
+
+
 ## 0.2.0-rc.2
 
 - Add opt-in keyboard viewport measurements, simultaneous visibility outcomes,
